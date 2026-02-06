@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CDCReplicaTest")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e4eeb3f29adc0862ce9033e387d17a4a5d5fb453")]
 [assembly: System.Reflection.AssemblyProductAttribute("CDCReplicaTest")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CDCReplicaTest")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

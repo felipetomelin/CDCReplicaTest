@@ -34,7 +34,8 @@ builder.Services.AddSingleton<IProducer<string, string>>(sp =>
         Acks = Acks.All,
         EnableIdempotence = false,
         MessageSendMaxRetries = 3,
-        RetryBackoffMs = 1000
+        RetryBackoffMs = 1000,
+        LingerMs = 0
     };
     
     return new ProducerBuilder<string, string>(config)
@@ -51,7 +52,9 @@ builder.Services.AddSingleton<IConsumer<string, string>>(sp =>
         GroupId = builder.Configuration["Kafka:GroupId"] ?? "cdc-consumer-group",
         AutoOffsetReset = AutoOffsetReset.Earliest,
         EnableAutoCommit = false,
-        EnablePartitionEof = false
+        EnablePartitionEof = false,
+        FetchMinBytes = 1,
+        FetchWaitMaxMs = 50
     };
     
     return new ConsumerBuilder<string, string>(config)

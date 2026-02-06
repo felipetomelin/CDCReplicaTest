@@ -1,1 +1,1 @@
-{"Topology":{"TopologyId":"532c270a-b5f9-4c15-a5b2-d10740ff528e","Members":{"A":"http://localhost:8080"},"Promotables":{},"Watchers":{},"LastNodeId":"A","Etag":1},"Leader":"A","NodeTag":"A","ServerRole":"Member","Etag":1,"PersistedAt":"2026-02-06T00:39:49.0815473+00:00"}
+{"Topology":{"TopologyId":"5f308d52-2e90-47ee-8abe-0f9765513579","Members":{"A":"http://localhost:8080"},"Promotables":{},"Watchers":{},"LastNodeId":"A","Etag":1},"Leader":"A","NodeTag":"A","ServerRole":"Member","Etag":1,"PersistedAt":"2026-02-06T01:03:27.2262902+00:00"}

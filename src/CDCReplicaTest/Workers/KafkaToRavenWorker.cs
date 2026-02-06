@@ -51,9 +51,10 @@ public class KafkaToRavenWorker : BackgroundService
         var nullConsumeCount = 0;
         while (!stoppingToken.IsCancellationRequested)
         {
+            ConsumeResult<string, string>? consumeResult = null;
             try
             {
-                var consumeResult = _kafkaConsumer.Consume(TimeSpan.FromSeconds(1));
+                consumeResult = _kafkaConsumer.Consume(TimeSpan.FromMilliseconds(50));
 
                 if (consumeResult == null)
                 {
@@ -102,8 +103,33 @@ public class KafkaToRavenWorker : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Erro no KafkaToRavenWorker. Verifique Kafka (127.0.0.1:9094) e RavenDB (http://127.0.0.1:8080). Detalhes: {Message}", ex.Message);
-                await Task.Delay(1000, stoppingToken);
+                if (consumeResult != null)
+                {
+                    try
+                    {
+                        _kafkaConsumer.Commit(consumeResult);
+                        _logger.LogWarning("Mensagem com falha de processamento ignorada (offset avançado para não travar). Offset: {Offset}. Erro: {Error}", consumeResult.Offset.Value, ex.Message);
+                    }
+                    catch (Exception commitEx)
+                    {
+                        // Coordinator inacessível (ex.: host→Docker com listener PLAINTEXT) — avança com Seek para não travar
+                        var nextOffset = new TopicPartitionOffset(consumeResult.TopicPartition, consumeResult.Offset.Value + 1);
+                        try
+                        {
+                            _kafkaConsumer.Seek(nextOffset);
+                            _logger.LogWarning("Commit falhou (coordinator). Offset avançado via Seek para {Offset}. Erro commit: {Error}", nextOffset.Offset.Value, commitEx.Message);
+                        }
+                        catch (Exception seekEx)
+                        {
+                            _logger.LogError(seekEx, "Erro ao fazer Seek após falha de commit. Offset: {Offset}.", consumeResult.Offset.Value);
+                        }
+                    }
+                }
+                else
+                {
+                    _logger.LogError(ex, "Erro no KafkaToRavenWorker. Verifique Kafka (127.0.0.1:9094) e RavenDB (http://127.0.0.1:8080). Detalhes: {Message}", ex.Message);
+                }
+                await Task.Delay(100, stoppingToken);
             }
         }
 

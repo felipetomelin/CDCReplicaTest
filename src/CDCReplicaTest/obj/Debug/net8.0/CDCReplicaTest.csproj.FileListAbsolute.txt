@@ -87,3 +87,4 @@ C:\Users\tomel\Desktop\Prog\CDCReplicaTest\src\CDCReplicaTest\obj\Debug\net8.0\r
 C:\Users\tomel\Desktop\Prog\CDCReplicaTest\src\CDCReplicaTest\obj\Debug\net8.0\CDCReplicaTest.pdb
 C:\Users\tomel\Desktop\Prog\CDCReplicaTest\src\CDCReplicaTest\obj\Debug\net8.0\CDCReplicaTest.genruntimeconfig.cache
 C:\Users\tomel\Desktop\Prog\CDCReplicaTest\src\CDCReplicaTest\obj\Debug\net8.0\ref\CDCReplicaTest.dll
+C:\Users\tomel\Desktop\Prog\CDCReplicaTest\src\CDCReplicaTest\obj\Debug\net8.0\CDCReplicaTest.sourcelink.json
