@@ -1,0 +1,1 @@
+{"Topology":{"TopologyId":"532c270a-b5f9-4c15-a5b2-d10740ff528e","Members":{"A":"http://localhost:8080"},"Promotables":{},"Watchers":{},"LastNodeId":"A","Etag":1},"Leader":"A","NodeTag":"A","ServerRole":"Member","Etag":1,"PersistedAt":"2026-02-06T00:39:49.0815473+00:00"}

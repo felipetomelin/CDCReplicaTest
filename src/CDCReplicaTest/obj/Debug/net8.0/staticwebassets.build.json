@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "KKfwsXIEmi4Vn3pBkxDEtCc5TcaekIH3Ku54snyIYa8=",
+  "Source": "CDCReplicaTest",
+  "BasePath": "_content/CDCReplicaTest",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

@@ -1,0 +1,135 @@
+services:
+  # MongoDB em modo ReplicaSet (Quay.io = registry alternativo ao Docker Hub)
+  mongodb:
+    image: quay.io/mongodb/mongodb-community-server:7.0.11-ubi9
+    container_name: mongodb-cdc
+    hostname: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=cdc_test
+    command: [ "mongod", "--replSet", "rs0", "--bind_ip_all" ]
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongo-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cdc-network
+
+  # Inicializa o ReplicaSet do MongoDB
+  mongo-init-replica:
+    image: quay.io/mongodb/mongodb-community-server:7.0.11-ubi9
+    container_name: mongo-init-replica
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    command: >
+      mongosh --host mongodb:27017 --eval "
+        try {
+          rs.status();
+          print('ReplicaSet already initialized');
+        } catch (e) {
+          rs.initiate({
+            _id: 'rs0',
+            members: [{ _id: 0, host: 'mongodb:27017' }]
+          });
+          print('ReplicaSet initialized');
+        }
+      "
+    networks:
+      - cdc-network
+
+  # Kafka em modo KRaft
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: kafka-cdc
+    hostname: kafka
+    ports:
+      - "9092:9092"
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://127.0.0.1:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: [ "CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list || exit 1" ]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    networks:
+      - cdc-network
+
+  # RavenDB
+  ravendb:
+    image: ravendb/ravendb:6.0-ubuntu-latest
+    container_name: ravendb-cdc
+    hostname: ravendb
+    ports:
+      - "8080:8080"
+      - "38888:38888"
+    environment:
+      - RAVEN_Setup_Mode=None
+      - RAVEN_License_Eula_Accepted=true
+      - RAVEN_Security_UnsecuredAccessAllowed=PublicNetwork
+    volumes:
+      - ravendb_data:/opt/RavenDB/Server/RavenData
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/studio/index.html" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cdc-network
+
+  # MongoDB UI (Mongo Express) – requer Docker Hub; se o pull falhar, use MongoDB Compass ou mongosh
+  # mongo-express:
+  #   image: mongo-express:1.0.2-20-alpine3.19
+  #   container_name: mongo-express-cdc
+  #   ports:
+  #     - "8082:8081"
+  #   environment:
+  #     ME_CONFIG_MONGODB_URL: mongodb://mongodb:27017/
+  #     ME_CONFIG_BASICAUTH_USERNAME: admin
+  #     ME_CONFIG_BASICAUTH_PASSWORD: admin
+  #   depends_on:
+  #     mongodb:
+  #       condition: service_healthy
+  #   networks:
+  #     - cdc-network
+
+  # Kafka UI – requer Docker Hub; se o pull falhar, use CLI: docker exec -it kafka-cdc /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+  # kafka-ui:
+  #   image: provectuslabs/kafka-ui:latest
+  #   container_name: kafka-ui
+  #   ports:
+  #     - "8081:8080"
+  #   environment:
+  #     KAFKA_CLUSTERS_0_NAME: local
+  #     KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+  #   depends_on:
+  #     kafka:
+  #       condition: service_healthy
+  #   networks:
+  #     - cdc-network
+
+volumes:
+  mongodb_data:
+  kafka_data:
+  ravendb_data:
+
+
+networks:
+  cdc-network:
+    driver: bridge
